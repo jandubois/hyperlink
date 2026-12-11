@@ -46,7 +46,7 @@ hyperlink [OPTIONS]
 | `--tab <spec>` | Tab specifier: 1-based index, `active`, or `all` | `active` |
 | `--copy` | Copy to clipboard instead of stdout | Off |
 | `--paste [app]` | Paste to app (name or bundle ID). Uses frontmost app if no argument. | Off |
-| `--format <fmt>` | Output format: `markdown`, `json` | `markdown` |
+| `--format <fmt>` | Output format: `markdown`, `json`, `title`, `url`, `pr` | `markdown` |
 | `--save-data <path>` | Save all browser data to JSON file and exit | |
 | `--mock-data <path>` | Load mock data from JSON instead of querying browsers | |
 | `--help` | Show help message | |
@@ -109,6 +109,8 @@ hyperlink --browser safari --paste com.apple.Notes
   ]
 }
 ```
+
+**Title, URL, or PR number** (with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number from a `https://github.com/<owner>/<repo>/pull/<n>` or `.../issues/<n>` URL, whatever follows the number (a page such as `/files` or `/commits/<sha>`, a query, or a fragment such as `#issuecomment-<id>`). For any other URL, it prints what `url` prints.
 
 ### Mock Data Format
 

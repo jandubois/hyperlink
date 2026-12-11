@@ -71,6 +71,9 @@ hyperlink --browser arc --tab all --format json
 
 # All tabs as markdown, copied to clipboard
 hyperlink --browser safari --tab all --copy
+
+# Number of the GitHub PR or issue in the active tab
+hyperlink --tab active --format pr
 ```
 
 ### Options
@@ -82,7 +85,7 @@ hyperlink --browser safari --tab all --copy
 | `--copy` | Copy to clipboard instead of stdout | Off |
 | `--paste` | Paste into frontmost app | Off |
 | `--paste-app <name>` | Paste into a specific app (implies `--paste`) | — |
-| `--format <fmt>` | Output format: `markdown`, `json` | `markdown` |
+| `--format <fmt>` | Output format: `markdown`, `json`, `title`, `url`, `pr` | `markdown` |
 | `--save-data <path>` | Save all browser data to a JSON snapshot | — |
 | `--mock-data <path>` | Load mock data instead of querying browsers | — |
 
@@ -172,6 +175,8 @@ You can add app-specific rules that apply only when pasting into a particular ap
   "url": "https://example.com"
 }
 ```
+
+**Title, URL, or PR number** (CLI only, with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number alone when the tab shows a GitHub pull request or issue, on any of its pages (files, commits, checks, or a link to a comment). For any other tab, it prints the URL.
 
 ## Development
 

@@ -32,6 +32,7 @@ Sources/Hyperlink/
 │   ├── LinkSource.swift     # Protocol + WindowInfo/TabInfo types
 │   ├── ClipboardWriter.swift # Markdown + RTF clipboard output
 │   ├── TitleTransform.swift  # Title cleanup (backticks, GitHub suffixes)
+│   ├── GitHubURL.swift       # PR/issue number for --format pr
 │   ├── Preferences.swift     # UserDefaults wrapper
 │   ├── BrowserDetector.swift # Running browser detection
 │   ├── PermissionChecker.swift # Accessibility permission handling

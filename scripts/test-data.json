@@ -67,6 +67,24 @@
               "title": "Reddit - The front page",
               "url": "https://www.reddit.com/",
               "isActive": false
+            },
+            {
+              "index": 4,
+              "title": "Retry failed syncs with backoff by example-user · Pull Request #4821 · example-org/widget",
+              "url": "https://github.com/example-org/widget/pull/4821/commits/3f9c2a7e5b1d4086c8e2f7a9b0d6c4e1a5f3b928",
+              "isActive": false
+            },
+            {
+              "index": 5,
+              "title": "Sync stalls after a network change · Issue #317 · example-org/widget",
+              "url": "https://github.com/example-org/widget/issues/317#issuecomment-2264019385",
+              "isActive": false
+            },
+            {
+              "index": 6,
+              "title": "Add a dark mode toggle by example-user · Pull Request #4790 · example-org/widget",
+              "url": "https://github.com/example-org/widget/pull/4790/files",
+              "isActive": false
             }
           ]
         }

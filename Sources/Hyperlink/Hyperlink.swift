@@ -34,7 +34,10 @@ struct Hyperlink: ParsableCommand {
     @Option(name: .long, help: "App to paste to (name or bundle ID). Implies --paste.")
     var pasteApp: String?
 
-    @Option(name: .long, help: "Output format: markdown, json, title, url")
+    @Option(name: .long, help: ArgumentHelp(
+        "Output format",
+        discussion: "For a tab on a GitHub pull request or issue, pr prints the number. For any other tab, it prints the URL."
+    ))
     var format: OutputFormat = .markdown
 
     @Flag(name: .long, help: "Enable test mode: verbose logging and stdin command input")
@@ -316,6 +319,9 @@ struct Hyperlink: ParsableCommand {
                 print(result.title, terminator: "")
             case .url:
                 print(result.url, terminator: "")
+            case .pr:
+                // Detect on the untransformed URL so a URL transform rule can't hide the PR.
+                print(GitHubURL.issueOrPullRequestNumber(in: tab.url) ?? result.url, terminator: "")
             }
         }
     }
@@ -372,6 +378,12 @@ struct Hyperlink: ParsableCommand {
             case .url:
                 let urls = tabs.map { engine.apply(title: $0.title, url: $0.url).url }
                 print(urls.joined(separator: "\n"), terminator: "")
+            case .pr:
+                // Detect on the untransformed URL so a URL transform rule can't hide the PR.
+                let lines = tabs.map {
+                    GitHubURL.issueOrPullRequestNumber(in: $0.url) ?? engine.apply(title: $0.title, url: $0.url).url
+                }
+                print(lines.joined(separator: "\n"), terminator: "")
             }
         }
     }
@@ -384,6 +396,7 @@ enum OutputFormat: String, ExpressibleByArgument, CaseIterable {
     case json
     case title
     case url
+    case pr
 }
 
 // MARK: - Output Mode

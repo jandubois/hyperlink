@@ -281,8 +281,8 @@ reason=\"escape\""
 }
 
 # CLI stdout tests. Expected titles and URLs assume the default global
-# transform rules, which leave this test data unchanged; JSON output ignores
-# transforms.
+# transform rules, which leave the printed titles and URLs unchanged; JSON
+# output ignores transforms.
 
 # Test: Single-tab output for each format
 test_cli_single() {
@@ -308,6 +308,19 @@ test_cli_all() {
     run_cli_test "CLI url (all tabs, newline-separated, no trailing newline)" \
         $'https://www.apple.com/\nhttps://www.google.com/\nhttps://github.com/\nhttps://stackoverflow.com/\nhttps://news.ycombinator.com/' \
         --browser safari --tab all --format url
+}
+
+# Test: GitHub PR/issue numbers, falling back to the URL for other tabs
+test_cli_pr() {
+    run_cli_test "CLI pr (PR URL prints its number)" \
+        '4821' \
+        --browser chrome --tab 4 --format pr
+    run_cli_test "CLI pr (non-GitHub URL falls back to the URL)" \
+        'https://docs.google.com/' \
+        --browser chrome --tab active --format pr
+    run_cli_test "CLI pr (all tabs, newline-separated, no trailing newline)" \
+        $'https://docs.google.com/\nhttps://www.youtube.com/\nhttps://www.reddit.com/\n4821\n317\n4790' \
+        --browser chrome --tab all --format pr
 }
 
 # Test: JSON output carries the expected key/value pairs
@@ -342,12 +355,13 @@ run_tests() {
             escape) test_escape ;;
             cli_single) test_cli_single ;;
             cli_all) test_cli_all ;;
+            cli_pr) test_cli_pr ;;
             cli_json) test_cli_json ;;
             unit) unit_tests ;;
             build) build ;;
             *)
                 echo "Unknown test: $specific_test"
-                echo "Available: startup, browser_data, navigation, browser_switch, search, number, ctrl_number, slash, tab_focus, select_all, toggle_select_all, escape, cli_single, cli_all, cli_json, unit, build"
+                echo "Available: startup, browser_data, navigation, browser_switch, search, number, ctrl_number, slash, tab_focus, select_all, toggle_select_all, escape, cli_single, cli_all, cli_pr, cli_json, unit, build"
                 exit 1
                 ;;
         esac
@@ -379,6 +393,7 @@ run_tests() {
 
         test_cli_single
         test_cli_all
+        test_cli_pr
         test_cli_json
     fi
 }
