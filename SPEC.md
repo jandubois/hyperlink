@@ -662,9 +662,9 @@ Sources/
 
 | Condition | CLI Behavior | GUI Behavior |
 |-----------|--------------|--------------|
-| No browsers running | Exit 1, print error | Show "No browsers running" message |
-| Browser not found | Exit 1, print error | N/A (only shows running browsers) |
-| Permission denied | Exit 1, print instructions | Show alert with Settings button |
+| No browsers running | Exit 4, print error | Show "No browsers running" message |
+| Browser not found | Exit 4, print error | N/A (only shows running browsers) |
+| Permission denied | Exit 3, print instructions | Show alert with Settings button |
 | Invalid tab index | Exit 1, print error | N/A |
 | No GitHub PR or issue for `--format pr` | Exit 1, print error | N/A |
 | AppleScript error | Exit 1, print error | Show alert |
