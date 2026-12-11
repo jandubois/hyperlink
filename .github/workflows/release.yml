@@ -29,9 +29,16 @@ jobs:
 
       - name: Get tag annotation
         id: tag_message
+        # The default shell runs bash without pipefail. Naming bash here turns
+        # pipefail on, so if `git cat-file` fails, the job fails instead of
+        # publishing a release with an empty body.
+        shell: bash
         run: |
+          # actions/checkout replaces the pushed annotated tag with a
+          # lightweight one (actions/checkout#290), so fetch the tag again.
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
           # Extract just the tag message (after the blank line in tag object)
-          TAG_MESSAGE=$(git cat-file tag ${{ github.ref_name }} | sed '1,/^$/d')
+          TAG_MESSAGE=$(git cat-file tag "${GITHUB_REF_NAME}" | sed '1,/^$/d')
           echo "MESSAGE<<EOF" >> $GITHUB_OUTPUT
           echo "$TAG_MESSAGE" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
