@@ -176,7 +176,7 @@ You can add app-specific rules that apply only when pasting into a particular ap
 }
 ```
 
-**Title, URL, or PR number** (CLI only, with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number alone when the tab shows a GitHub pull request or issue, on any of its pages (files, commits, checks, or a link to a comment). For any other tab, it prints the URL.
+**Title, URL, or PR number** (CLI only, with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number alone when the tab shows a GitHub pull request or issue, on any of its pages (files, commits, checks, or a link to a comment). For any other tab, it prints an error and exits with status 1. With `--tab all`, it skips those tabs and fails only if it skips them all.
 
 ## Development
 
@@ -199,7 +199,7 @@ make test
 | Code | Meaning |
 |------|---------|
 | 0 | Success |
-| 1 | General error (no tabs, script failure) |
+| 1 | General error (no tabs, no GitHub PR or issue for `--format pr`, script failure) |
 | 2 | Invalid arguments |
 | 3 | Permission denied |
 | 4 | Browser not found or not running |

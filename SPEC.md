@@ -110,7 +110,7 @@ hyperlink --browser safari --paste com.apple.Notes
 }
 ```
 
-**Title, URL, or PR number** (with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number from a `https://github.com/<owner>/<repo>/pull/<n>` or `.../issues/<n>` URL, whatever follows the number (a page such as `/files` or `/commits/<sha>`, a query, or a fragment such as `#issuecomment-<id>`). For any other URL, it prints what `url` prints.
+**Title, URL, or PR number** (with `--format title`, `url`, or `pr`): plain text with no trailing newline; with `--tab all`, one line per tab. `pr` prints the number from a `https://github.com/<owner>/<repo>/pull/<n>` or `.../issues/<n>` URL, whatever follows the number (a page such as `/files` or `/commits/<sha>`, a query, or a fragment such as `#issuecomment-<id>`). For any other URL, it prints an error to stderr and exits with status 1. With `--tab all`, it skips tabs with other URLs and fails only if it skips them all.
 
 ### Mock Data Format
 
@@ -666,6 +666,7 @@ Sources/
 | Browser not found | Exit 1, print error | N/A (only shows running browsers) |
 | Permission denied | Exit 1, print instructions | Show alert with Settings button |
 | Invalid tab index | Exit 1, print error | N/A |
+| No GitHub PR or issue for `--format pr` | Exit 1, print error | N/A |
 | AppleScript error | Exit 1, print error | Show alert |
 
 ## Exit Codes

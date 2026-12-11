@@ -36,7 +36,7 @@ struct Hyperlink: ParsableCommand {
 
     @Option(name: .long, help: ArgumentHelp(
         "Output format",
-        discussion: "For a tab on a GitHub pull request or issue, pr prints the number. For any other tab, it prints the URL."
+        discussion: "For a tab on a GitHub pull request or issue, pr prints the number; for any other tab, it prints an error and exits with status 1. With --tab all, pr skips those tabs and fails only if it skips them all."
     ))
     var format: OutputFormat = .markdown
 
@@ -321,7 +321,11 @@ struct Hyperlink: ParsableCommand {
                 print(result.url, terminator: "")
             case .pr:
                 // Detect on the untransformed URL so a URL transform rule can't hide the PR.
-                print(GitHubURL.issueOrPullRequestNumber(in: tab.url) ?? result.url, terminator: "")
+                guard let number = GitHubURL.issueOrPullRequestNumber(in: tab.url) else {
+                    fputs("Error: \(tab.url.absoluteString) is not a GitHub pull request or issue\n", stderr)
+                    throw ExitCode(1)
+                }
+                print(number, terminator: "")
             }
         }
     }
@@ -380,10 +384,12 @@ struct Hyperlink: ParsableCommand {
                 print(urls.joined(separator: "\n"), terminator: "")
             case .pr:
                 // Detect on the untransformed URL so a URL transform rule can't hide the PR.
-                let lines = tabs.map {
-                    GitHubURL.issueOrPullRequestNumber(in: $0.url) ?? engine.apply(title: $0.title, url: $0.url).url
+                let numbers = tabs.compactMap { GitHubURL.issueOrPullRequestNumber(in: $0.url) }
+                guard !numbers.isEmpty else {
+                    fputs("Error: No GitHub pull request or issue found in any tab\n", stderr)
+                    throw ExitCode(1)
                 }
-                print(lines.joined(separator: "\n"), terminator: "")
+                print(numbers.joined(separator: "\n"), terminator: "")
             }
         }
     }

@@ -147,6 +147,28 @@ run_cli_contains() {
     fi
 }
 
+# Run the CLI and assert it exits with status 1 and prints only the expected
+# error message. Args: test_name, expected_message, cli_flags...
+# The capture takes stdout and stderr together, so output on stdout also fails
+# the match.
+run_cli_error() {
+    local test_name="$1"
+    local expected="$2"
+    shift 2
+
+    local output
+    local exit_code=0
+    output=$(timeout "$TIMEOUT_SEC" "$BINARY" --mock-data "$MOCK_DATA" "$@" 2>&1) || exit_code=$?
+
+    if [ $exit_code -eq 1 ] && [ "$output" = "$expected" ]; then
+        log_pass "$test_name"
+    else
+        log_fail "$test_name"
+        echo "  expected: exit 1, '$expected'"
+        echo "  actual:   exit $exit_code, '$output'"
+    fi
+}
+
 # Test: Basic startup and ready signal
 test_startup() {
     run_gui_test "GUI starts and signals ready" \
@@ -310,17 +332,21 @@ test_cli_all() {
         --browser safari --tab all --format url
 }
 
-# Test: GitHub PR/issue numbers, falling back to the URL for other tabs
+# Test: pr prints PR and issue numbers, and rejects other tabs (--tab all
+# skips them)
 test_cli_pr() {
     run_cli_test "CLI pr (PR URL prints its number)" \
         '4821' \
         --browser chrome --tab 4 --format pr
-    run_cli_test "CLI pr (non-GitHub URL falls back to the URL)" \
-        'https://docs.google.com/' \
+    run_cli_error "CLI pr (non-GitHub URL fails)" \
+        'Error: https://docs.google.com/ is not a GitHub pull request or issue' \
         --browser chrome --tab active --format pr
-    run_cli_test "CLI pr (all tabs, newline-separated, no trailing newline)" \
-        $'https://docs.google.com/\nhttps://www.youtube.com/\nhttps://www.reddit.com/\n4821\n317\n4790' \
+    run_cli_test "CLI pr (all tabs, skips non-GitHub URLs, no trailing newline)" \
+        $'4821\n317\n4790' \
         --browser chrome --tab all --format pr
+    run_cli_error "CLI pr (all tabs, fails when every tab is skipped)" \
+        'Error: No GitHub pull request or issue found in any tab' \
+        --browser safari --tab all --format pr
 }
 
 # Test: JSON output carries the expected key/value pairs
